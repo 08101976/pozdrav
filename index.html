@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>С Днём рождения!</title>
+<style>
+  :root{
+    --blue-1:#2e67a6;
+    --blue-2:#265690;
+    --blue-3:#1d4574;
+    --ink:#f5f9ff;
+    --muted:#dbe9fa;
+    --mint:#7ff0cd;
+    --mint-deep:#37d3a8;
+    --line:rgba(255,255,255,.24);
+    --line-soft:rgba(255,255,255,.16);
+    --card:rgba(10,30,56,.44);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  html,body{overflow-x:hidden}
+  body{
+    margin:0;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background:
+      radial-gradient(1200px 620px at 82% -12%, rgba(127,240,205,.18), transparent 62%),
+      radial-gradient(950px 520px at 0% 18%, rgba(160,205,255,.28), transparent 62%),
+      linear-gradient(180deg, var(--blue-1) 0%, var(--blue-2) 45%, var(--blue-3) 100%);
+    background-attachment:fixed;
+    color:var(--ink);
+    line-height:1.6;
+    -webkit-text-size-adjust:100%;
+  }
+
+  /* ---------- Первый экран: широкая открытка с тортом ---------- */
+  .hero{
+    position:relative;
+    width:100%;
+    min-height:min(86vh,760px);
+    display:flex;
+    align-items:center;
+    overflow:hidden;
+    border-bottom:1px solid var(--line-soft);
+    animation:heroIn .9s ease-out both;
+  }
+  @keyframes heroIn{
+    from{opacity:0;transform:translateY(18px)}
+    to{opacity:1;transform:translateY(0)}
+  }
+
+  .hero-media{position:absolute;inset:0;z-index:0;background:var(--blue-2)}
+  .hero-media img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    object-position:center;
+    display:block;
+  }
+  .hero-media img.is-missing{display:none}
+
+  /* Резервная иллюстрация торта, если файл рисунка рядом не найден */
+  .cake-fallback{
+    display:none;
+    width:100%;
+    height:100%;
+    align-items:center;
+    justify-content:center;
+    background:
+      radial-gradient(closest-side at 50% 62%, rgba(127,240,205,.26), transparent 70%),
+      linear-gradient(160deg,#3570ad,#1d4574 72%);
+  }
+  .cake-fallback.show{display:flex}
+  .cake-fallback svg{width:min(560px,88%);height:auto;opacity:.95}
+
+  /* Затемнение части фото за текстом */
+  .hero-shade{
+    position:absolute;
+    inset:0;
+    z-index:1;
+    background:
+      linear-gradient(90deg,
+        rgba(13,38,68,.92) 0%,
+        rgba(13,38,68,.83) 32%,
+        rgba(13,38,68,.52) 58%,
+        rgba(13,38,68,.12) 82%,
+        rgba(13,38,68,.04) 100%),
+      linear-gradient(180deg, rgba(13,38,68,.28) 0%, transparent 30%, rgba(29,69,116,.78) 100%);
+  }
+
+  .hero-inner{
+    position:relative;
+    z-index:2;
+    width:100%;
+    max-width:1180px;
+    margin:0 auto;
+    padding:64px 24px;
+  }
+  .hero-copy{
+    max-width:620px;
+    padding:28px 26px;
+    border-radius:18px;
+    border:1px solid var(--line-soft);
+    background:linear-gradient(135deg, rgba(13,38,68,.74), rgba(13,38,68,.44));
+    backdrop-filter:blur(3px);
+    -webkit-backdrop-filter:blur(3px);
+    animation:copyIn 1.1s ease-out .12s both;
+  }
+  @keyframes copyIn{
+    from{opacity:0;transform:translateY(12px)}
+    to{opacity:1;transform:translateY(0)}
+  }
+  .eyebrow{
+    display:inline-block;
+    font-size:.78rem;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--mint);
+    border:1px solid rgba(127,240,205,.50);
+    border-radius:999px;
+    padding:5px 12px;
+    margin-bottom:16px;
+  }
+  .hero h1{
+    font-size:clamp(1.9rem, 5vw, 3.1rem);
+    line-height:1.15;
+    margin:0 0 14px;
+    letter-spacing:-.01em;
+  }
+  .hero p{
+    color:var(--muted);
+    margin:0 0 26px;
+    max-width:52ch;
+    font-size:clamp(.98rem, 2.2vw, 1.06rem);
+  }
+
+  /* ---------- Кнопки ---------- */
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    background:var(--mint);
+    color:#06231b;
+    border:1px solid var(--mint);
+    border-radius:12px;
+    padding:13px 22px;
+    font-size:1rem;
+    font-weight:600;
+    font-family:inherit;
+    cursor:pointer;
+    text-decoration:none;
+    transition:transform .18s ease, background .18s ease, box-shadow .18s ease, color .18s ease;
+    box-shadow:0 8px 24px rgba(55,211,168,.20);
+    max-width:100%;
+  }
+  .btn:hover{background:var(--mint-deep);transform:translateY(-3px);box-shadow:0 14px 30px rgba(55,211,168,.30)}
+  .btn:active{transform:translateY(-1px)}
+  .btn.secondary{
+    background:transparent;
+    color:var(--mint);
+    border:1px solid rgba(127,240,205,.65);
+    box-shadow:none;
+    font-weight:600;
+  }
+  .btn.secondary:hover{background:rgba(127,240,205,.16);transform:translateY(-3px);box-shadow:0 12px 26px rgba(10,30,55,.35)}
+
+  /* Видимый фокус для клавиатуры */
+  .btn:focus-visible,
+  .filter-btn:focus-visible,
+  summary:focus-visible{
+    outline:3px solid #ffffff;
+    outline-offset:3px;
+    border-radius:12px;
+  }
+
+  /* ---------- Программа ---------- */
+  .program{
+    max-width:1180px;
+    margin:0 auto;
+    padding:56px 24px 72px;
+  }
+  .program-head{max-width:640px;margin-bottom:24px}
+  .program h2{
+    font-size:clamp(1.4rem, 3.4vw, 1.9rem);
+    margin:0 0 8px;
+  }
+  .lead{color:var(--muted);margin:0}
+
+  /* Переключатель тем */
+  .filters{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin:0 0 12px;
+  }
+  .filter-btn{
+    appearance:none;
+    -webkit-appearance:none;
+    font-family:inherit;
+    font-size:.95rem;
+    font-weight:600;
+    line-height:1.2;
+    min-height:46px;
+    padding:11px 18px;
+    border-radius:999px;
+    border:1px solid var(--line);
+    background:rgba(255,255,255,.08);
+    color:var(--ink);
+    cursor:pointer;
+    transition:transform .18s ease, background .18s ease, color .18s ease, border-color .18s ease, box-shadow .18s ease;
+    max-width:100%;
+  }
+  .filter-btn:hover{
+    background:rgba(127,240,205,.18);
+    border-color:rgba(127,240,205,.70);
+    transform:translateY(-3px);
+  }
+  .filter-btn:active{transform:translateY(-1px)}
+  .filter-btn.is-active{
+    background:var(--mint);
+    border-color:var(--mint);
+    color:#06231b;
+    box-shadow:0 0 0 3px rgba(127,240,205,.34), 0 10px 24px rgba(55,211,168,.28);
+  }
+  .filter-btn.is-active::before{
+    content:"✓";
+    margin-right:8px;
+    font-weight:700;
+  }
+
+  .filter-status{
+    margin:0 0 26px;
+    color:var(--muted);
+    font-size:.92rem;
+    min-height:1.4em;
+  }
+
+  .cards{
+    display:grid;
+    grid-template-columns:repeat(3, minmax(0,1fr));
+    gap:18px;
+    align-items:start;
+  }
+  .cards.is-single{
+    grid-template-columns:minmax(0,560px);
+    justify-content:center;
+  }
+  .card[hidden]{display:none}
+
+  .card{
+    display:flex;
+    flex-direction:column;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:22px 20px;
+    min-width:0;
+  }
+  .card h3{margin:0 0 16px;font-size:1.08rem;line-height:1.35}
+
+  /* Раскрывающаяся строка «Что должен сделать» — внутри секрета */
+  details{
+    margin:0 0 14px;
+    border-top:1px solid var(--line-soft);
+    padding-top:12px;
+  }
+  summary{
+    cursor:pointer;
+    font-weight:600;
+    font-size:.95rem;
+    color:var(--ink);
+    list-style:none;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  summary::-webkit-details-marker{display:none}
+  summary::before{
+    content:"▸";
+    color:var(--mint);
+    font-size:.85rem;
+    transition:transform .15s ease;
+  }
+  details[open] summary::before{transform:rotate(90deg)}
+  .hint{color:var(--muted);margin:10px 0 0;font-size:.92rem}
+
+  .secret{
+    display:none;
+    background:rgba(127,240,205,.10);
+    border-left:3px solid var(--mint);
+    border-radius:10px;
+    padding:14px 16px;
+    margin-top:14px;
+    font-size:.96rem;
+    overflow-wrap:anywhere;
+  }
+  .secret.open{display:block}
+  .secret details{margin:0 0 12px;border-top:0;padding-top:0}
+  .secret-body{white-space:pre-line}
+
+  .dance{font-size:2.2rem;letter-spacing:6px;line-height:1.2}
+  .dance span{display:inline-block;animation:bounce .6s infinite}
+  .dance span:nth-child(2){animation-delay:.1s}
+  .dance span:nth-child(3){animation-delay:.2s}
+  .dance span:nth-child(4){animation-delay:.3s}
+  @keyframes bounce{
+    0%,100%{transform:translateY(0) rotate(0)}
+    50%{transform:translateY(-12px) rotate(10deg)}
+  }
+
+  /* ---------- Финал ---------- */
+  .final{
+    margin-top:44px;
+    border-top:1px solid var(--line-soft);
+    padding-top:36px;
+    text-align:center;
+  }
+  .final h2{font-size:clamp(1.3rem, 3.2vw, 1.7rem);margin:0 0 8px}
+  .final .lead{margin:0 auto 24px;max-width:520px}
+  .note{
+    color:var(--muted);
+    font-size:.83rem;
+    margin:14px auto 0;
+    max-width:460px;
+  }
+
+  /* ---------- Адаптив ---------- */
+  @media (max-width:860px){
+    .cards,
+    .cards.is-single{grid-template-columns:minmax(0,1fr)}
+    .hero{min-height:auto}
+    .hero-inner{padding:40px 18px}
+    .hero-copy{padding:22px 18px;max-width:none}
+    .hero-shade{
+      background:
+        linear-gradient(180deg,
+          rgba(13,38,68,.55) 0%,
+          rgba(13,38,68,.80) 38%,
+          rgba(13,38,68,.92) 68%,
+          rgba(29,69,116,.96) 100%);
+    }
+    .program{padding:40px 18px 56px}
+  }
+  @media (max-width:420px){
+    .hero-inner{padding:32px 14px}
+    .hero-copy{padding:18px 14px}
+    .program{padding:32px 14px 48px}
+    .card{padding:18px 16px}
+    .btn,
+    .filter-btn{width:100%;justify-content:center;padding:13px 16px}
+    .filters{gap:8px}
+  }
+
+  /* Уважение к системной настройке «уменьшить движение» */
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .hero,
+    .hero-copy{animation:none}
+    .dance span{animation:none}
+    .btn,
+    .filter-btn,
+    summary::before{transition:none}
+    .btn:hover,
+    .btn:active,
+    .filter-btn:hover,
+    .filter-btn:active{transform:none}
+  }
+</style>
+</head>
+<body>
+
+  <!-- Экран 1: открытка -->
+  <header class="hero">
+    <div class="hero-media">
+      <img id="cakePhoto" src="123.webp" alt="Праздничный торт со свечами"
+           onerror="this.classList.add('is-missing');document.getElementById('cakeFallback').classList.add('show');">
+      <div class="cake-fallback" id="cakeFallback" aria-hidden="true">
+        <svg viewBox="0 0 480 320" role="img" aria-label="Иллюстрация торта">
+          <defs>
+            <linearGradient id="plate" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#7ff0cd" stop-opacity=".55"/>
+              <stop offset="1" stop-color="#7ff0cd" stop-opacity=".08"/>
+            </linearGradient>
+            <linearGradient id="sponge" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#f7dfc2"/>
+              <stop offset="1" stop-color="#d9b389"/>
+            </linearGradient>
+            <linearGradient id="icing" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#fff6ea"/>
+              <stop offset="1" stop-color="#f0dcc6"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="240" cy="288" rx="176" ry="18" fill="url(#plate)"/>
+          <rect x="96" y="196" width="288" height="76" rx="14" fill="url(#sponge)"/>
+          <path d="M96 210 q36 26 72 0 t72 0 t72 0 t72 0 v-22 q-36 26 -72 0 t-72 0 t-72 0 t-72 0 z" fill="url(#icing)"/>
+          <rect x="128" y="140" width="224" height="62" rx="12" fill="url(#sponge)"/>
+          <path d="M128 154 q28 22 56 0 t56 0 t56 0 t56 0 v-20 q-28 22 -56 0 t-56 0 t-56 0 t-56 0 z" fill="url(#icing)"/>
+          <g stroke="#7ff0cd" stroke-width="6" stroke-linecap="round">
+            <line x1="170" y1="140" x2="170" y2="104"/>
+            <line x1="240" y1="132" x2="240" y2="92"/>
+            <line x1="310" y1="140" x2="310" y2="104"/>
+          </g>
+          <g fill="#ffd166">
+            <ellipse cx="170" cy="98" rx="7" ry="11"/>
+            <ellipse cx="240" cy="86" rx="7" ry="11"/>
+            <ellipse cx="310" cy="98" rx="7" ry="11"/>
+          </g>
+          <g fill="#7ff0cd" opacity=".9">
+            <circle cx="150" cy="232" r="5"/><circle cx="200" cy="248" r="4"/>
+            <circle cx="262" cy="236" r="5"/><circle cx="318" cy="250" r="4"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <div class="hero-shade"></div>
+
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <span class="eyebrow">Открытка</span>
+        <h1>🎂 С Днём рождения!</h1>
+        <p>Небольшая поздравительная программа на три секрета. Открывай кнопки по очереди, читай вслух и поздравляй именинника — так веселее.</p>
+        <a class="btn" href="#program">Выбрать поздравление</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Экран 2: программа -->
+  <main class="program" id="program">
+    <div class="program-head">
+      <h2>Программа поздравления</h2>
+      <p class="lead">Три карточки. В каждой — своя кнопка с секретом.</p>
+    </div>
+
+    <div class="filters" role="group" aria-label="Выбор темы поздравления">
+      <button class="filter-btn" type="button" data-filter="s1" aria-pressed="false">Секрет 1</button>
+      <button class="filter-btn" type="button" data-filter="s2" aria-pressed="false">Секрет 2</button>
+      <button class="filter-btn" type="button" data-filter="s3" aria-pressed="false">Секрет 3</button>
+    </div>
+    <p class="filter-status" id="filterStatus" role="status" aria-live="polite">Показаны все три секрета.</p>
+
+    <div class="cards" id="cards">
+
+      <!-- Секрет 1 -->
+      <section class="card" data-topic="s1" aria-labelledby="t1">
+        <h3 id="t1">Секрет 1</h3>
+        <button class="btn secondary" type="button" data-label="Открыть секрет 1" onclick="toggle('s1', this)">Открыть секрет 1</button>
+        <div class="secret" id="s1">
+          <details>
+            <summary>Что должен сделать</summary>
+            <p class="hint">Встань, возьми бокал (или чашку чая), посмотри на именинника и прочитай текст ниже вслух, не торопясь.</p>
+          </details>
+          <div class="secret-body">Дорогой именинник!
+Пусть новый год жизни начнётся с хорошей новости и идёт легко.
+Желаю крепкого здоровья, спокойных будней, смелых планов и людей рядом, которые всегда поддержат.
+Пусть задуманное сбывается быстрее, чем ты успеваешь об этом рассказать.
+С Днём рождения! 🥂</div>
+        </div>
+      </section>
+
+      <!-- Секрет 2 -->
+      <section class="card" data-topic="s2" aria-labelledby="t2">
+        <h3 id="t2">Секрет 2</h3>
+        <button class="btn secondary" type="button" data-label="Открыть секрет 2" onclick="toggle('s2', this)">Открыть секрет 2</button>
+        <div class="secret" id="s2">
+          <details>
+            <summary>Что должен сделать</summary>
+            <p class="hint">Открой текст, хлопай в ладоши на каждой строке и пой громко. Фальшивить сегодня можно — это даже нужно.</p>
+          </details>
+          <div class="secret-body">🎵 Припев (поём хором):
+
+С Днём рождения, с Днём рождения!
+С Днём рождения, тебя! 🎉
+
+Куплет:
+Пусть будет год светлым, как лето,
+Пусть дома пахнет пирогом,
+Пусть счастье ходит по соседству
+И входит в дом твоим добром.
+
+Повторяем припев два раза — второй раз быстрее и громче!</div>
+        </div>
+      </section>
+
+      <!-- Секрет 3 -->
+      <section class="card" data-topic="s3" aria-labelledby="t3">
+        <h3 id="t3">Секрет 3</h3>
+        <button class="btn secondary" type="button" data-label="Открыть секрет 3" onclick="toggle('s3', this)">Открыть секрет 3</button>
+        <div class="secret" id="s3">
+          <details>
+            <summary>Что должен сделать</summary>
+            <p class="hint">Включи любую песню из телефона и повтори четыре движения: руки вверх, поворот, шаг вправо, шаг влево. Повтори дважды.</p>
+          </details>
+          <div class="secret-body">
+            <p style="margin:0 0 8px">Танцуем все вместе:</p>
+            <div class="dance"><span>🕺</span><span>💃</span><span>🙌</span><span>🎉</span></div>
+            <p style="margin:12px 0 0">Руки вверх → поворот → шаг вправо → шаг влево. И ещё раз!</p>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Финал -->
+    <footer class="final">
+      <h2>Осталось главное</h2>
+      <p class="lead">Напиши имениннику пару своих слов — личное сообщение ценнее любого секрета.</p>
+      <a class="btn" href="mailto:hello@example.org?subject=%D0%A1%20%D0%94%D0%BD%D1%91%D0%BC%20%D1%80%D0%BE%D0%B6%D0%B4%D0%B5%D0%BD%D0%B8%D1%8F!&amp;body=%D0%94%D0%BE%D1%80%D0%BE%D0%B3%D0%BE%D0%B9%20%D0%B8%D0%BC%D0%B5%D0%BD%D0%B8%D0%BD%D0%BD%D0%B8%D0%BA!%20%D0%A1%20%D0%94%D0%BD%D1%91%D0%BC%20%D1%80%D0%BE%D0%B6%D0%B4%D0%B5%D0%BD%D0%B8%D1%8F!">
+        ✉️ Написать имениннику
+      </a>
+      <p class="note">Адрес hello@example.org приведён для примера (учебный). Замени его на настоящий адрес именинника.</p>
+    </footer>
+  </main>
+
+<script>
+  /* Раскрытие секретов */
+  function toggle(id, btn){
+    var box = document.getElementById(id);
+    var open = box.classList.toggle('open');
+    btn.textContent = open ? 'Свернуть секрет' : btn.dataset.label;
+  }
+
+  /* Выбор темы: одна карточка или снова все три */
+  (function(){
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.filter-btn'));
+    var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+    var wrap = document.getElementById('cards');
+    var status = document.getElementById('filterStatus');
+
+    var messages = {
+      s1: 'Показан только секрет 1.',
+      s2: 'Показан только секрет 2.',
+      s3: 'Показан только секрет 3.'
+    };
+    var current = null;
+
+    function apply(topic){
+      current = topic;
+
+      cards.forEach(function(card){
+        if(topic === null || card.getAttribute('data-topic') === topic){
+          card.removeAttribute('hidden');
+        } else {
+          card.setAttribute('hidden', '');
+        }
+      });
+
+      buttons.forEach(function(btn){
+        var active = (topic !== null) && (btn.getAttribute('data-filter') === topic);
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+
+      wrap.classList.toggle('is-single', topic !== null);
+      status.textContent = topic ? messages[topic] : 'Показаны все три секрета.';
+    }
+
+    buttons.forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var topic = btn.getAttribute('data-filter');
+        /* повторное нажатие на выбранную тему возвращает все три карточки */
+        apply(current === topic ? null : topic);
+      });
+    });
+
+    /* Стрелки влево/вправо переводят фокус между кнопками группы */
+    buttons.forEach(function(btn, i){
+      btn.addEventListener('keydown', function(e){
+        var next = null;
+        if(e.key === 'ArrowRight'){ next = buttons[(i + 1) % buttons.length]; }
+        if(e.key === 'ArrowLeft'){ next = buttons[(i - 1 + buttons.length) % buttons.length]; }
+        if(next){ e.preventDefault(); next.focus(); }
+      });
+    });
+
+    /* При открытии страницы видны все три карточки, кнопки не выделены */
+    apply(null);
+  })();
+</script>
+</body>
+</html>
